@@ -37,10 +37,10 @@ export default function SituationVentes() {
 
       <Row gutter={[16, 16]}>
         <Col xs={12} xl={6}><StatCard loading={loading} label="Chiffre d'affaires des ventes" value={fcfa(s?.chiffreAffaires)} sub={tonnes(s?.tonnage)} /></Col>
-        <Col xs={12} xl={6}><StatCard loading={loading} label="Prix unitaire moyen" color="#008f8c" value={`${fcfa(s?.prixUnitaireMoyen)} / t`} /></Col>
+        <Col xs={12} xl={6}><StatCard loading={loading} label="Prix unitaire moyen" color="#2e9a7e" value={`${fcfa(s?.prixUnitaireMoyen)} / t`} /></Col>
         <Col xs={12} xl={6}><StatCard loading={loading} label="Montant total versé" color="#d97706" value={fcfa(s?.montantTotalVerse)}
           sub={`Commandes : ${fcfa(s?.montantCommandes)} · ${tonnes(s?.quantiteCommandee)}`} /></Col>
-        <Col xs={12} xl={6}><StatCard loading={loading} label="Marge brute estimée" color="#1f9d55" value={fcfa(s?.margeBrute)}
+        <Col xs={12} xl={6}><StatCard loading={loading} label="Marge brute estimée" color="#2e9a7e" value={fcfa(s?.margeBrute)}
           valueClass={s && s.margeBrute < 0 ? 'neg' : ''} sub={`Après achat et transport (${fcfa(s?.totalTransport)})`} /></Col>
       </Row>
 

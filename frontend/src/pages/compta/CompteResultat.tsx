@@ -40,7 +40,7 @@ export default function CompteResultat() {
       <Row gutter={[16, 16]}>
         <Col xs={24} md={8}><StatCard loading={loading} label="Produits" value={fcfa(r?.produits)} /></Col>
         <Col xs={24} md={8}><StatCard loading={loading} label="Charges" color="#d64545" value={fcfa(r?.charges)} /></Col>
-        <Col xs={24} md={8}><StatCard loading={loading} label={r && r.resultat < 0 ? 'Perte' : 'Bénéfice'} color="#1f9d55"
+        <Col xs={24} md={8}><StatCard loading={loading} label={r && r.resultat < 0 ? 'Perte' : 'Bénéfice'} color="#2e9a7e"
           value={fcfa(r?.resultat)} valueClass={r && r.resultat < 0 ? 'neg' : 'pos'} /></Col>
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>

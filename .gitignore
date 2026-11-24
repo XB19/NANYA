@@ -19,3 +19,6 @@ Thumbs.db
 
 # Documents internes
 *.pdf
+
+# Fichiers déposés (le logo source est conservé dans branding/)
+WhatsApp Image*

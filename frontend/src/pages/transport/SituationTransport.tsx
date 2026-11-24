@@ -48,9 +48,9 @@ export default function SituationTransport() {
         <Col xs={12} xl={6}><StatCard loading={loading} label="Recettes" value={fcfa(s?.recettes)} sub={`${s?.nombreVoyages ?? 0} voyages · ${tonnes(s?.tonnage)}`} /></Col>
         <Col xs={12} xl={6}><StatCard loading={loading} label="Dépenses" color="#d64545" value={fcfa(s?.totalDepenses)}
           sub={`Route ${fcfa(s?.chargesVoyages)} · incidents ${fcfa(s?.incidents)} · autres ${fcfa(s?.autresDepenses)}`} /></Col>
-        <Col xs={12} xl={6}><StatCard loading={loading} label="Résultat" color="#1f9d55" value={fcfa(s?.resultat)}
+        <Col xs={12} xl={6}><StatCard loading={loading} label="Résultat" color="#2e9a7e" value={fcfa(s?.resultat)}
           valueClass={s && s.resultat < 0 ? 'neg' : ''} sub={`Marge ${pct(s?.margePct)}`} /></Col>
-        <Col xs={12} xl={6}><StatCard loading={loading} label="Nombre de tours" color="#008f8c"
+        <Col xs={12} xl={6}><StatCard loading={loading} label="Nombre de tours" color="#2e9a7e"
           value={`${s?.toursLocal ?? 0} local · ${s?.toursInter ?? 0} inter`} /></Col>
       </Row>
 

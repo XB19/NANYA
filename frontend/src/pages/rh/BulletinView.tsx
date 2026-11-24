@@ -13,11 +13,14 @@ export default function BulletinView({ b }: { b: Bulletin }) {
   return (
     <div className="print-area bulletin" style={{ padding: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
-        <div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          <img src="/logo.png" alt="" style={{ width: 64, height: 'auto' }} />
+          <div>
           <div style={{ fontSize: 20, fontWeight: 700 }}>{p?.['entreprise.nom'] ?? 'NANYA'}</div>
           <div>{p?.['entreprise.adresse']}</div>
           <div>{p?.['entreprise.telephone']}</div>
           {p?.['entreprise.ifu'] && <div>IFU : {p['entreprise.ifu']}</div>}
+          </div>
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontSize: 18, fontWeight: 700 }}>BULLETIN DE PAIE</div>

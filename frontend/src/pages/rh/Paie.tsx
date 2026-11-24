@@ -90,7 +90,7 @@ export default function Paie() {
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={12} xl={6}><StatCard loading={loading} label="Bulletins" value={rows.length} sub={`${brouillons} brouillon(s) · ${rows.filter((b) => b.statut === 'PAYE').length} payé(s)`} /></Col>
         <Col xs={12} xl={6}><StatCard loading={loading} label="Masse salariale brute" value={fcfa(sum(rows, (b) => b.salaireBrut))} /></Col>
-        <Col xs={12} xl={6}><StatCard loading={loading} label="Net à payer" color="#1f9d55" value={fcfa(sum(rows, (b) => b.netAPayer))} /></Col>
+        <Col xs={12} xl={6}><StatCard loading={loading} label="Net à payer" color="#2e9a7e" value={fcfa(sum(rows, (b) => b.netAPayer))} /></Col>
         <Col xs={12} xl={6}><StatCard loading={loading} label="Charges CNSS (sal. + pat.)" color="#d97706" value={fcfa(sum(rows, (b) => b.cnssSalarie + b.cnssPatronale))} /></Col>
       </Row>
 
@@ -114,7 +114,7 @@ export default function Paie() {
                 <Space size={2}>
                   <Tooltip title="Voir / imprimer"><Button type="text" icon={<FileTextOutlined />} onClick={() => setVoir(b)} /></Tooltip>
                   {rh && b.statut === 'BROUILLON' && <Tooltip title="Éléments variables"><Button type="text" icon={<EditOutlined />} onClick={() => { setEdit(b); form.setFieldsValue(b); }} /></Tooltip>}
-                  {treso && b.statut === 'VALIDE' && <Tooltip title="Payer"><Button type="text" style={{ color: '#1f9d55' }} icon={<WalletOutlined />} onClick={() => { setPayer(b); payForm.setFieldsValue({ datePaiement: dayjs(), via: 'BANQUE' }); }} /></Tooltip>}
+                  {treso && b.statut === 'VALIDE' && <Tooltip title="Payer"><Button type="text" style={{ color: '#2e9a7e' }} icon={<WalletOutlined />} onClick={() => { setPayer(b); payForm.setFieldsValue({ datePaiement: dayjs(), via: 'BANQUE' }); }} /></Tooltip>}
                   {rh && (
                     <Dropdown menu={{
                       items: [

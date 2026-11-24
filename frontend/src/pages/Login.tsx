@@ -25,8 +25,8 @@ export default function Login() {
     <div className="login-bg">
       <Card className="login-card" bordered={false}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <img src="/logo.svg" alt="NANYA" width={56} height={56} />
-          <Typography.Title level={3} style={{ margin: '12px 0 4px' }}>NANYA Gestion</Typography.Title>
+          <img src="/logo.png" alt="Nanya - Nous accompagnons vos initiatives" style={{ width: 150, height: 'auto' }} />
+          <Typography.Title level={3} style={{ margin: '8px 0 2px', color: '#1b2a44' }}>Nanya Gestion</Typography.Title>
           <Typography.Text type="secondary">Transport · Ventes · Comptabilité · RH</Typography.Text>
         </div>
         {error && <Alert type="error" message={error} showIcon style={{ marginBottom: 16 }} />}

@@ -65,7 +65,7 @@ export default function Conges() {
       form={() => <CongeForm />}
       rowActions={(c, reload) => can('validation') && c.statut === 'EN_ATTENTE' && (
         <Space size={2}>
-          <Tooltip title="Approuver"><Button type="text" style={{ color: '#1f9d55' }} icon={<CheckOutlined />} onClick={() => decider(c, 'APPROUVE', reload)} /></Tooltip>
+          <Tooltip title="Approuver"><Button type="text" style={{ color: '#2e9a7e' }} icon={<CheckOutlined />} onClick={() => decider(c, 'APPROUVE', reload)} /></Tooltip>
           <Popconfirm title="Refuser cette demande ?" okText="Refuser" cancelText="Annuler" onConfirm={() => decider(c, 'REFUSE', reload)}>
             <Tooltip title="Refuser"><Button type="text" danger icon={<CloseOutlined />} /></Tooltip>
           </Popconfirm>

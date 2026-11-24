@@ -11,7 +11,7 @@ interface Props {
   valueClass?: string;
 }
 
-export default function StatCard({ label, value, sub, icon, color = '#0b5cab', loading, valueClass }: Props) {
+export default function StatCard({ label, value, sub, icon, color = '#3b6cc7', loading, valueClass }: Props) {
   return (
     <Card className="stat-card" bordered={false} style={{ height: '100%' }}>
       <div className="stat-label">

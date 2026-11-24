@@ -9,13 +9,13 @@ export const TYPE_VOYAGE: Record<TypeVoyage, string> = {
 };
 
 export const TYPE_VOYAGE_COLOR: Record<TypeVoyage, string> = {
-  CIMENT: '#0b5cab',
-  MARCHANDISE_RETOUR: '#008f8c',
+  CIMENT: '#3b6cc7',
+  MARCHANDISE_RETOUR: '#2e9a7e',
   OUAGA_NIAMEY: '#d97706',
 };
 
 /** Couleurs de graphiques (palette validée daltonisme / contraste). */
-export const CHART = { recettes: '#0b5cab', depenses: '#d64545', grid: '#e8edf3', axis: '#94a3b8' };
+export const CHART = { recettes: '#3b6cc7', depenses: '#d64545', grid: '#e8edf3', axis: '#94a3b8' };
 
 export const PORTEE: Record<string, string> = { LOCAL: 'Local', INTER: 'International' };
 

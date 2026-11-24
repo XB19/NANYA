@@ -111,9 +111,9 @@ export default function Tresorerie() {
       />
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} md={8}><StatCard label="Solde caisse (aujourd'hui)" color="#008f8c" value={fcfa(soldes?.caisse)} valueClass={soldes && soldes.caisse < 0 ? 'neg' : ''} /></Col>
+        <Col xs={24} md={8}><StatCard label="Solde caisse (aujourd'hui)" color="#2e9a7e" value={fcfa(soldes?.caisse)} valueClass={soldes && soldes.caisse < 0 ? 'neg' : ''} /></Col>
         <Col xs={24} md={8}><StatCard label="Solde banque (aujourd'hui)" value={fcfa(soldes?.banque)} valueClass={soldes && soldes.banque < 0 ? 'neg' : ''} /></Col>
-        <Col xs={24} md={8}><StatCard label="Trésorerie totale" color="#1f9d55" value={fcfa(soldes?.total)} /></Col>
+        <Col xs={24} md={8}><StatCard label="Trésorerie totale" color="#2e9a7e" value={fcfa(soldes?.total)} /></Col>
       </Row>
 
       <Card bordered={false} style={{ marginTop: 16 }}

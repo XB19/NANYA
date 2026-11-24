@@ -224,7 +224,7 @@ export default function Voyages() {
           <Col xs={12} lg={6}><StatCard label="Voyages" value={rows.length} sub={`${rows.filter((r) => r.portee === 'LOCAL').length} local · ${rows.filter((r) => r.portee === 'INTER').length} inter`} /></Col>
           <Col xs={12} lg={6}><StatCard label="Recettes" value={fcfa(sum(rows, (r) => r.totalRecettes))} sub={tonnes(sum(rows, (r) => r.tonnage))} /></Col>
           <Col xs={12} lg={6}><StatCard label="Charges" color="#d64545" value={fcfa(sum(rows, (r) => r.totalCharges))} /></Col>
-          <Col xs={12} lg={6}><StatCard label="Marge" color="#1f9d55" value={fcfa(sum(rows, (r) => r.marge))} /></Col>
+          <Col xs={12} lg={6}><StatCard label="Marge" color="#2e9a7e" value={fcfa(sum(rows, (r) => r.marge))} /></Col>
         </Row>
       )}
       csv={[

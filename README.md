@@ -104,6 +104,7 @@ Produit `desktop\dist\NANYA Gestion Setup 1.0.0.exe`.
 
 ```
 backend/    Spring Boot : security, referentiel, transport, vente, tresorerie, compta, rh, dashboard
-frontend/   React : pages par module, composant CRUD générique, graphiques
+frontend/   React : pages par module, composant CRUD générique, graphiques, charte Nanya (src/theme.ts)
+branding/   Logo Nanya d'origine
 desktop/    Electron : démarrage du serveur, écran de configuration, JRE embarqué, installateur
 ```

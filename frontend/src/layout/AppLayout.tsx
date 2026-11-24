@@ -92,12 +92,12 @@ export default function AppLayout() {
     <Layout style={{ minHeight: '100%' }}>
       <Sider width={250} collapsible collapsed={collapsed} onCollapse={setCollapsed} className="no-print"
         style={{ position: 'sticky', top: 0, height: '100vh', overflow: 'auto' }}>
-        <div className="app-logo">
-          <img src="/logo.svg" alt="" />
+        <div className={`app-logo${collapsed ? ' collapsed' : ''}`}>
+          <span className="app-logo-tile"><img src="/logo.png" alt="Nanya" /></span>
           {!collapsed && (
             <div>
-              NANYA
-              <small>Gestion intégrée</small>
+              Nanya
+              <small>Nous accompagnons vos initiatives</small>
             </div>
           )}
         </div>
@@ -119,7 +119,7 @@ export default function AppLayout() {
             }}
           >
             <Space style={{ cursor: 'pointer' }}>
-              <Avatar style={{ background: '#0b5cab' }} icon={<UserOutlined />} />
+              <Avatar style={{ background: '#3b6cc7' }} icon={<UserOutlined />} />
               <div style={{ lineHeight: 1.2 }}>
                 <Typography.Text strong>{user?.nomComplet}</Typography.Text>
                 <div>

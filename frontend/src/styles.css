@@ -2,12 +2,19 @@ html, body, #root { height: 100%; margin: 0; }
 body { -webkit-font-smoothing: antialiased; }
 
 .app-logo {
-  height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 20px;
-  color: #fff; font-weight: 700; font-size: 18px; letter-spacing: .5px;
-  border-bottom: 1px solid rgba(255,255,255,.06);
+  height: 72px; display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  color: #fff; font-weight: 700; font-size: 19px; letter-spacing: .3px; line-height: 1.15;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: linear-gradient(180deg, rgba(0,191,245,.10), rgba(0,191,245,0));
 }
-.app-logo small { display: block; font-size: 11px; font-weight: 400; color: #8da2bb; letter-spacing: 0; }
-.app-logo img { width: 32px; height: 32px; }
+.app-logo.collapsed { justify-content: center; padding: 0; }
+.app-logo small { display: block; font-size: 10.5px; font-weight: 400; color: #7fd8c2; letter-spacing: 0; margin-top: 3px; }
+.app-logo-tile {
+  flex: none; width: 46px; height: 46px; border-radius: 10px; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 2px rgba(0,191,245,.35);
+}
+.app-logo-tile img { width: 40px; height: 40px; object-fit: contain; }
 
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
 .page-header h1 { margin: 0; font-size: 22px; font-weight: 650; color: #0f172a; }
@@ -20,14 +27,17 @@ body { -webkit-font-smoothing: antialiased; }
 .stat-icon { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
 
 .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pos { color: #1f9d55; }
+.pos { color: #2e9a7e; }
 .neg { color: #d64545; }
 
 .login-bg {
   min-height: 100vh; display: flex; align-items: center; justify-content: center;
-  background: radial-gradient(circle at 20% 20%, #13406f 0, #0d1b2a 55%);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(0,191,245,.35) 0, rgba(0,191,245,0) 40%),
+    radial-gradient(circle at 10% 90%, rgba(46,154,126,.30) 0, rgba(46,154,126,0) 45%),
+    linear-gradient(135deg, #1b2a44 0%, #2c4a80 55%, #3b6cc7 100%);
 }
-.login-card { width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+.login-card { width: 410px; box-shadow: 0 24px 70px rgba(10,20,40,.40); border-top: 4px solid #00bff5; }
 
 .ant-table-summary { font-weight: 600; background: #f7f9fc; }
 

@@ -57,16 +57,16 @@ export default function Dashboard() {
             value={fcfa(d?.depensesTransport)} sub="Charges de route, incidents, entretien" />
         </Col>
         <Col xs={24} sm={12} xl={5}>
-          <StatCard loading={loading} label="Résultat transport" icon={<CarOutlined />} color="#1f9d55"
+          <StatCard loading={loading} label="Résultat transport" icon={<CarOutlined />} color="#2e9a7e"
             value={fcfa(d?.resultatTransport)} valueClass={d && d.resultatTransport < 0 ? 'neg' : ''}
             sub={`Marge ${pct(d?.margeTransportPct)} · ${d?.toursLocal ?? 0} local / ${d?.toursInter ?? 0} inter`} />
         </Col>
         <Col xs={24} sm={12} xl={5}>
-          <StatCard loading={loading} label="Ventes de marchandises" icon={<ShoppingOutlined />} color="#d97706"
+          <StatCard loading={loading} label="Ventes de marchandises" icon={<ShoppingOutlined />} color="#2e9a7e"
             value={fcfa(d?.chiffreAffairesVentes)} sub={`${tonnes(d?.tonnageVendu)} · versé ${fcfa(d?.montantVerse)}`} />
         </Col>
         <Col xs={24} sm={24} xl={4}>
-          <StatCard loading={loading} label="Trésorerie" icon={<BankOutlined />} color="#008f8c"
+          <StatCard loading={loading} label="Trésorerie" icon={<BankOutlined />} color="#0796c9"
             value={fcfa(d?.tresorerie.total)} sub={`Caisse ${fcfa(d?.tresorerie.caisse)} · Banque ${fcfa(d?.tresorerie.banque)}`} />
         </Col>
       </Row>
@@ -95,7 +95,7 @@ export default function Dashboard() {
                 <XAxis dataKey="mois" tickFormatter={moisCourt} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={compact} tick={{ fill: '#64748b', fontSize: 12 }} axisLine={false} tickLine={false} width={56} />
                 <Tooltip cursor={{ fill: '#f1f5f9' }} content={<ChartTooltip labelFormatter={moisLabel} />} />
-                <Bar dataKey="chiffreAffairesVentes" name="Chiffre d'affaires" fill="#d97706" radius={[4, 4, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="chiffreAffairesVentes" name="Chiffre d'affaires" fill="#2e9a7e" radius={[4, 4, 0, 0]} maxBarSize={32} />
               </BarChart>
             </ResponsiveContainer>
           </Card>

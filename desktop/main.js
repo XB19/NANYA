@@ -178,7 +178,7 @@ function stopBackend() {
 function createSplash() {
   splash = new BrowserWindow({
     width: 460, height: 300, frame: false, resizable: false, show: false, center: true,
-    backgroundColor: '#0d1b2a', icon: path.join(__dirname, 'assets', 'icon.png'),
+    backgroundColor: '#1b2a44', icon: path.join(__dirname, 'assets', 'icon.png'),
   });
   splash.loadFile(path.join(__dirname, 'ui', 'splash.html'));
   splash.once('ready-to-show', () => splash.show());
