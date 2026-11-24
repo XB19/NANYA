@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'" />
+  <title>NANYA Gestion</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-app-region: drag; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: radial-gradient(circle at 20% 20%, #13406f 0, #0d1b2a 60%); color: #fff;
+    }
+    img { width: 72px; height: 72px; }
+    h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: .5px; }
+    p { margin: 0; color: #8da2bb; font-size: 13px; }
+    .bar { width: 220px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: 10px; }
+    .bar::after { content: ''; display: block; width: 40%; height: 100%; background: #f5a623; border-radius: 4px; animation: slide 1.2s ease-in-out infinite; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+  </style>
+</head>
+<body>
+  <img src="../assets/icon.png" alt="" />
+  <h1>NANYA Gestion</h1>
+  <p>Démarrage du serveur en cours...</p>
+  <div class="bar"></div>
+</body>
+</html>

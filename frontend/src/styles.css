@@ -1,0 +1,46 @@
+html, body, #root { height: 100%; margin: 0; }
+body { -webkit-font-smoothing: antialiased; }
+
+.app-logo {
+  height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 20px;
+  color: #fff; font-weight: 700; font-size: 18px; letter-spacing: .5px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.app-logo small { display: block; font-size: 11px; font-weight: 400; color: #8da2bb; letter-spacing: 0; }
+.app-logo img { width: 32px; height: 32px; }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.page-header h1 { margin: 0; font-size: 22px; font-weight: 650; color: #0f172a; }
+.page-header p { margin: 4px 0 0; color: #64748b; }
+
+.stat-card .ant-card-body { padding: 18px 20px; }
+.stat-label { color: #64748b; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.stat-value { font-size: 24px; font-weight: 650; color: #0f172a; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.stat-sub { color: #94a3b8; font-size: 12px; margin-top: 2px; }
+.stat-icon { width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pos { color: #1f9d55; }
+.neg { color: #d64545; }
+
+.login-bg {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 20% 20%, #13406f 0, #0d1b2a 55%);
+}
+.login-card { width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+
+.ant-table-summary { font-weight: 600; background: #f7f9fc; }
+
+/* Impression : seule la zone .print-area est imprimée */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+  .no-print { display: none !important; }
+}
+
+.bulletin { font-size: 13px; color: #111; }
+.bulletin table { width: 100%; border-collapse: collapse; }
+.bulletin th, .bulletin td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+.bulletin th { background: #f1f5f9; text-align: left; }
+.bulletin td.r { text-align: right; font-variant-numeric: tabular-nums; }

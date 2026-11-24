@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'" />
+  <title>NANYA Gestion - Configuration</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f3f5f9; color: #0f172a; }
+    header { background: #0d1b2a; color: #fff; padding: 22px 28px; display: flex; align-items: center; gap: 14px; }
+    header img { width: 40px; height: 40px; }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 2px 0 0; color: #8da2bb; font-size: 12px; }
+    main { padding: 22px 28px; }
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; color: #334155; margin-bottom: 4px; }
+    input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+    input:focus { outline: none; border-color: #0b5cab; box-shadow: 0 0 0 3px rgba(11,92,171,.15); }
+    .msg { margin-top: 16px; padding: 10px 12px; border-radius: 8px; font-size: 13px; white-space: pre-wrap; display: none; }
+    .msg.err { display: block; background: #fdecec; color: #9b1c1c; border: 1px solid #f5c2c2; }
+    .msg.ok { display: block; background: #e8f6ee; color: #14632f; border: 1px solid #b7e2c6; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    button { padding: 9px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 14px; cursor: pointer; }
+    button.primary { background: #0b5cab; border-color: #0b5cab; color: #fff; }
+    button:disabled { opacity: .6; cursor: default; }
+    .hint { font-size: 12px; color: #64748b; margin-top: 14px; line-height: 1.5; }
+    h2 { font-size: 14px; margin: 0 0 12px; color: #0b5cab; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="../assets/icon.png" alt="" />
+    <div>
+      <h1>Configuration de NANYA Gestion</h1>
+      <p>Connexion à la base de données PostgreSQL</p>
+    </div>
+  </header>
+  <main>
+    <h2>Serveur PostgreSQL</h2>
+    <form id="f" class="grid">
+      <div><label for="dbHost">Adresse du serveur</label><input id="dbHost" required /></div>
+      <div><label for="dbPort">Port</label><input id="dbPort" type="number" required /></div>
+      <div class="full"><label for="dbName">Nom de la base</label><input id="dbName" required pattern="[A-Za-z0-9_]+" /></div>
+      <div><label for="dbUser">Utilisateur</label><input id="dbUser" required /></div>
+      <div><label for="dbPassword">Mot de passe</label><input id="dbPassword" type="password" /></div>
+      <div class="full"><label for="port">Port local de l'application</label><input id="port" type="number" required /></div>
+    </form>
+    <div id="msg" class="msg"></div>
+    <div class="actions">
+      <button id="test" type="button">Tester la connexion</button>
+      <button id="save" type="button" class="primary">Enregistrer et démarrer</button>
+    </div>
+    <p class="hint">
+      La base est créée automatiquement au premier démarrage si elle n'existe pas.<br />
+      Premier accès : identifiant <b>admin</b>, mot de passe <b>admin123</b> (à changer ensuite).
+    </p>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

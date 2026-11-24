@@ -1,0 +1,21 @@
+# Dépendances
+node_modules/
+
+# Builds
+backend/target/
+backend/src/main/resources/static/
+frontend/dist/
+desktop/dist/
+desktop/jre/
+
+# Divers
+*.log
+*.tsbuildinfo
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Documents internes
+*.pdf

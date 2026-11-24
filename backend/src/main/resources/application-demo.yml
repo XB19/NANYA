@@ -1,0 +1,15 @@
+# Profil de démonstration : base H2 en mémoire, aucune installation PostgreSQL requise.
+# Lancement : java -jar nanya-backend.jar --spring.profiles.active=demo
+spring:
+  datasource:
+    url: jdbc:h2:mem:nanya;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+nanya:
+  db:
+    auto-create: false
+  demo-data: true

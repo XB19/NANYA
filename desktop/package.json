@@ -1,0 +1,46 @@
+{
+  "name": "nanya-gestion",
+  "productName": "NANYA Gestion",
+  "version": "1.0.0",
+  "description": "NANYA - Gestion transport, ventes, comptabilité et RH",
+  "author": "NANYA",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "dist": "electron-builder --win nsis",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nanya.gestion",
+    "productName": "NANYA Gestion",
+    "copyright": "NANYA",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "ui/**/*", "assets/**/*", "package.json"],
+    "extraResources": [
+      { "from": "../backend/target/nanya-backend.jar", "to": "backend/nanya-backend.jar" },
+      { "from": "jre", "to": "jre", "filter": ["**/*"] }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NANYA Gestion",
+      "language": "1036"
+    }
+  }
+}
