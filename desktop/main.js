@@ -11,6 +11,8 @@ const http = require('http');
 const net = require('net');
 
 const DEMO = process.argv.includes('--demo');
+// Le mode démo a son propre dossier de données : il peut tourner à côté de l'application réelle
+if (DEMO) app.setPath('userData', `${app.getPath('userData')} (démo)`);
 const CONFIG_FILE = path.join(app.getPath('userData'), 'config.json');
 const LOG_FILE = path.join(app.getPath('userData'), 'serveur.log');
 
