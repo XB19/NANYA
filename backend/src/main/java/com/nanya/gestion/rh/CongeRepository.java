@@ -12,6 +12,15 @@ public interface CongeRepository extends JpaRepository<Conge, Long> {
     @Query("select c from Conge c join fetch c.employe order by c.dateDebut desc")
     List<Conge> findAllWithEmploye();
 
+    boolean existsByEmployeId(Long employeId);
+
+    /** Congés non refusés de l'employé qui chevauchent la période. */
+    @Query("select c from Conge c where c.employe.id = :employeId "
+            + "and c.statut <> com.nanya.gestion.rh.Conge.Statut.REFUSE "
+            + "and c.dateDebut <= :fin and c.dateFin >= :debut")
+    List<Conge> chevauchements(@Param("employeId") Long employeId, @Param("debut") LocalDate debut,
+                               @Param("fin") LocalDate fin);
+
     /** Congés sans solde / absences approuvés qui chevauchent la période (retenus sur salaire). */
     @Query("select c from Conge c where c.employe.id = :employeId "
             + "and c.statut = com.nanya.gestion.rh.Conge.Statut.APPROUVE "

@@ -31,6 +31,7 @@ public class TresorerieController {
     private final TresorerieService service;
 
     @GetMapping("/journal")
+    @PreAuthorize(Perms.TRESORERIE_LECTURE)
     public Journal journal(@RequestParam CompteTresorerie compte,
                            @RequestParam(required = false) String mois,
                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,

@@ -1,5 +1,5 @@
 import { App, Button, Col, DatePicker, Form, Input, Popconfirm, Row, Select, Space, Tag, Tooltip } from 'antd';
-import { CheckOutlined, CloseOutlined } from '@ant-design/icons';
+import { CheckOutlined, CloseOutlined, UndoOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import CrudPage from '../../components/CrudPage';
 import { useOptions } from '../../hooks/useApi';
@@ -40,6 +40,16 @@ export default function Conges() {
   const { message } = App.useApp();
   const { can } = useAuth();
 
+  const annulerDecision = async (c: Conge, reload: () => void) => {
+    try {
+      await api.post(`/conges/${c.id}/annuler-decision`);
+      message.success('Décision annulée : le congé est de nouveau en attente');
+      reload();
+    } catch (e) {
+      message.error(errorMessage(e));
+    }
+  };
+
   const decider = async (c: Conge, statut: 'APPROUVE' | 'REFUSE', reload: () => void) => {
     try {
       await api.post(`/conges/${c.id}/decision`, { statut });
@@ -63,14 +73,18 @@ export default function Conges() {
       canEdit={(c) => c.statut === 'EN_ATTENTE'}
       canDelete={(c) => c.statut !== 'APPROUVE'}
       form={() => <CongeForm />}
-      rowActions={(c, reload) => can('validation') && c.statut === 'EN_ATTENTE' && (
+      rowActions={(c, reload) => can('validation') && (c.statut === 'EN_ATTENTE' ? (
         <Space size={2}>
           <Tooltip title="Approuver"><Button type="text" style={{ color: '#2e9a7e' }} icon={<CheckOutlined />} onClick={() => decider(c, 'APPROUVE', reload)} /></Tooltip>
           <Popconfirm title="Refuser cette demande ?" okText="Refuser" cancelText="Annuler" onConfirm={() => decider(c, 'REFUSE', reload)}>
             <Tooltip title="Refuser"><Button type="text" danger icon={<CloseOutlined />} /></Tooltip>
           </Popconfirm>
         </Space>
-      )}
+      ) : (
+        <Popconfirm title="Remettre ce congé en attente ?" okText="Oui" cancelText="Non" onConfirm={() => annulerDecision(c, reload)}>
+          <Tooltip title="Annuler la décision"><Button type="text" icon={<UndoOutlined />} /></Tooltip>
+        </Popconfirm>
+      ))}
       columns={[
         { title: 'Employé', dataIndex: 'employeNom', render: (v, c) => <span><strong>{v}</strong> <small style={{ color: '#94a3b8' }}>{c.employeMatricule}</small></span> },
         { title: 'Type', dataIndex: 'type', render: (t) => TYPE_CONGE[t] },

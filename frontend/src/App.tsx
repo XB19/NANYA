@@ -3,6 +3,7 @@ import { Spin } from 'antd';
 import { useAuth } from './auth/AuthContext';
 import AppLayout from './layout/AppLayout';
 import Login from './pages/Login';
+import ChangePasswordRequired from './pages/ChangePasswordRequired';
 import Dashboard from './pages/Dashboard';
 import Voyages from './pages/transport/Voyages';
 import Incidents from './pages/transport/Incidents';
@@ -30,7 +31,7 @@ import Utilisateurs from './pages/admin/Utilisateurs';
 import Parametres from './pages/admin/Parametres';
 
 export default function App() {
-  const { user, loading } = useAuth();
+  const { user, loading, canRead } = useAuth();
 
   if (loading) {
     return (
@@ -40,6 +41,7 @@ export default function App() {
     );
   }
   if (!user) return <Login />;
+  if (user.doitChangerMotDePasse) return <ChangePasswordRequired />;
 
   return (
     <Routes>
@@ -54,16 +56,16 @@ export default function App() {
         <Route path="ventes/chargements" element={<Chargements />} />
         <Route path="ventes/enlevements" element={<Enlevements />} />
         <Route path="ventes/situation" element={<SituationVentes />} />
-        <Route path="tresorerie" element={<Tresorerie />} />
-        <Route path="compta/ecritures" element={<Ecritures />} />
-        <Route path="compta/grand-livre" element={<GrandLivre />} />
+        {canRead('tresorerie') && <Route path="tresorerie" element={<Tresorerie />} />}
+        {canRead('comptaDetail') && <Route path="compta/ecritures" element={<Ecritures />} />}
+        {canRead('comptaDetail') && <Route path="compta/grand-livre" element={<GrandLivre />} />}
         <Route path="compta/balance" element={<Balance />} />
         <Route path="compta/resultat" element={<CompteResultat />} />
         <Route path="compta/plan" element={<PlanComptable />} />
-        <Route path="rh/employes" element={<Employes />} />
-        <Route path="rh/conges" element={<Conges />} />
-        <Route path="rh/avances" element={<Avances />} />
-        <Route path="rh/paie" element={<Paie />} />
+        {canRead('rh') && <Route path="rh/employes" element={<Employes />} />}
+        {canRead('rh') && <Route path="rh/conges" element={<Conges />} />}
+        {canRead('paie') && <Route path="rh/avances" element={<Avances />} />}
+        {canRead('paie') && <Route path="rh/paie" element={<Paie />} />}
         <Route path="referentiels/camions" element={<Camions />} />
         <Route path="referentiels/clients" element={<Clients />} />
         <Route path="referentiels/intermediaires" element={<Intermediaires />} />

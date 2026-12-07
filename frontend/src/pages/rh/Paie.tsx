@@ -153,7 +153,7 @@ export default function Paie() {
             <Col span={12}><Form.Item name="primes" label="Primes"><MoneyInput /></Form.Item></Col>
             <Col span={12}><Form.Item name="heuresSupplementaires" label="Heures supplémentaires"><MoneyInput /></Form.Item></Col>
             <Col span={12}><Form.Item name="indemnites" label="Indemnités"><MoneyInput /></Form.Item></Col>
-            <Col span={12}><Form.Item name="joursAbsence" label="Jours d'absence non payés"><InputNumber min={0} max={30} style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={12}><Form.Item name="joursAbsenceForce" label="Jours d'absence non payés" tooltip="Vide : déduits automatiquement des congés sans solde et absences approuvés"><InputNumber min={0} max={30} placeholder={`Auto (${edit?.joursAbsence ?? 0})`} style={{ width: '100%' }} /></Form.Item></Col>
             <Col span={12}><Form.Item name="impotSurSalaire" label="Impôt sur salaire (IRPP)"><MoneyInput /></Form.Item></Col>
             <Col span={12}><Form.Item name="autresRetenues" label="Autres retenues"><MoneyInput /></Form.Item></Col>
             <Col span={24}><Form.Item name="observations" label="Observations"><Input /></Form.Item></Col>

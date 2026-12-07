@@ -11,7 +11,7 @@ import { api, errorMessage } from '../api/client';
 const { Sider, Header, Content } = Layout;
 
 export default function AppLayout() {
-  const { user, logout } = useAuth();
+  const { user, logout, canRead } = useAuth();
   const { message } = App.useApp();
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,24 +39,28 @@ export default function AppLayout() {
           { key: '/ventes/situation', label: 'Situation du mois' },
         ],
       },
-      { key: '/tresorerie', icon: <WalletOutlined />, label: 'Trésorerie' },
+      ...(canRead('tresorerie') ? [{ key: '/tresorerie', icon: <WalletOutlined />, label: 'Trésorerie' }] : []),
       {
         key: 'compta', icon: <AccountBookOutlined />, label: 'Comptabilité', children: [
-          { key: '/compta/ecritures', label: 'Journal des écritures' },
-          { key: '/compta/grand-livre', label: 'Grand livre' },
+          ...(canRead('comptaDetail') ? [
+            { key: '/compta/ecritures', label: 'Journal des écritures' },
+            { key: '/compta/grand-livre', label: 'Grand livre' },
+          ] : []),
           { key: '/compta/balance', label: 'Balance' },
           { key: '/compta/resultat', label: 'Compte de résultat' },
           { key: '/compta/plan', label: 'Plan comptable' },
         ],
       },
-      {
+      ...(canRead('paie') ? [{
         key: 'rh', icon: <TeamOutlined />, label: 'Ressources humaines', children: [
-          { key: '/rh/employes', label: 'Employés' },
-          { key: '/rh/conges', label: 'Congés & absences' },
+          ...(canRead('rh') ? [
+            { key: '/rh/employes', label: 'Employés' },
+            { key: '/rh/conges', label: 'Congés & absences' },
+          ] : []),
           { key: '/rh/avances', label: 'Avances sur salaire' },
           { key: '/rh/paie', label: 'Paie' },
         ],
-      },
+      }] : []),
       {
         key: 'ref', icon: <AppstoreOutlined />, label: 'Référentiels', children: [
           { key: '/referentiels/camions', label: 'Camions' },
@@ -70,7 +74,7 @@ export default function AppLayout() {
     admin.push({ key: '/admin/parametres', label: 'Paramètres' });
     list.push({ key: 'admin', icon: <SettingOutlined />, label: 'Administration', children: admin });
     return list;
-  }, [user]);
+  }, [user, canRead]);
 
   const selected = location.pathname === '/' ? '/' : location.pathname.replace(/\/$/, '');
   const openKey = selected.split('/')[1];

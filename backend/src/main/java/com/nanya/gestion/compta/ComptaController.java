@@ -83,6 +83,7 @@ public final class ComptaController {
         }
 
         @GetMapping("/ecritures")
+        @PreAuthorize(Perms.COMPTA_LECTURE)
         public List<EcritureDto> ecritures(@RequestParam(required = false) String mois,
                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,
                                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fin,
@@ -109,6 +110,7 @@ public final class ComptaController {
         }
 
         @GetMapping("/grand-livre")
+        @PreAuthorize(Perms.COMPTA_LECTURE)
         public GrandLivre grandLivre(@RequestParam String compte,
                                      @RequestParam(required = false) String mois,
                                      @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate debut,

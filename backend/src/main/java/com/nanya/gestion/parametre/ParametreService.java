@@ -1,5 +1,6 @@
 package com.nanya.gestion.parametre;
 
+import com.nanya.gestion.common.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -7,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 @Service
@@ -38,6 +40,9 @@ public class ParametreService {
         DEFAULTS.put(SOLDE_INITIAL_CAISSE, "0");
         DEFAULTS.put(SOLDE_INITIAL_BANQUE, "0");
     }
+
+    private static final Set<String> NUMERIQUES = Set.of(TAUX_CNSS_SALARIE, TAUX_CNSS_PATRONAL,
+            SOLDE_INITIAL_CAISSE, SOLDE_INITIAL_BANQUE);
 
     private final ParametreRepository repo;
 
@@ -72,9 +77,27 @@ public class ParametreService {
     public Map<String, String> update(Map<String, String> values) {
         values.forEach((k, v) -> {
             if (DEFAULTS.containsKey(k)) {
-                repo.save(new Parametre(k, v == null ? "" : v.trim()));
+                String valeur = v == null ? "" : v.trim();
+                valider(k, valeur);
+                repo.save(new Parametre(k, valeur));
             }
         });
         return all();
+    }
+
+    /** Un taux illisible était jusqu'ici remplacé silencieusement par 0 dans la paie : on le refuse à la saisie. */
+    private static void valider(String cle, String valeur) {
+        if (!NUMERIQUES.contains(cle)) {
+            return;
+        }
+        BigDecimal d;
+        try {
+            d = new BigDecimal(valeur.isEmpty() ? "0" : valeur.replace(',', '.').replace(" ", ""));
+        } catch (NumberFormatException e) {
+            throw ApiException.badRequest("Paramètre " + cle + " : nombre attendu");
+        }
+        if (cle.startsWith("paie.") && (d.signum() < 0 || d.compareTo(BigDecimal.valueOf(100)) > 0)) {
+            throw ApiException.badRequest("Paramètre " + cle + " : taux entre 0 et 100 attendu");
+        }
     }
 }

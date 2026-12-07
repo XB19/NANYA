@@ -8,6 +8,9 @@ import com.nanya.gestion.compta.ComptaService;
 import com.nanya.gestion.compta.EcritureDtos.LigneRequest;
 import com.nanya.gestion.compta.JournalCode;
 import com.nanya.gestion.parametre.ParametreService;
+import com.nanya.gestion.rh.EmployeDtos.EmployeDto;
+import com.nanya.gestion.rh.EmployeDtos.EmployeRequest;
+import com.nanya.gestion.rh.EmployeDtos.EmployeResume;
 import com.nanya.gestion.rh.RhDtos.AvanceDto;
 import com.nanya.gestion.rh.RhDtos.AvanceRequest;
 import com.nanya.gestion.rh.RhDtos.BulletinDto;
@@ -20,16 +23,18 @@ import com.nanya.gestion.tresorerie.MouvementTresorerie.Sens;
 import com.nanya.gestion.tresorerie.TresorerieService;
 import com.nanya.gestion.tresorerie.TresorerieService.MouvementRequest;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +44,8 @@ public class RhService {
     public static final String SOURCE_PAIE = "PAIE";
     public static final String SOURCE_PAIEMENT = "PAIEMENT_SALAIRE";
 
+    private static final Set<Conge.Type> NON_PAYES = Set.of(Conge.Type.SANS_SOLDE, Conge.Type.ABSENCE);
+
     private final EmployeRepository employeRepo;
     private final CongeRepository congeRepo;
     private final AvanceRepository avanceRepo;
@@ -47,7 +54,75 @@ public class RhService {
     private final ComptaService comptaService;
     private final TresorerieService tresorerieService;
 
-    // ------------------------------------------------------------------ employés
+    // ================================================================== employés
+
+    @Transactional(readOnly = true)
+    public List<EmployeDto> employes() {
+        return employeRepo.findAll(Sort.by("nom", "prenom")).stream().map(EmployeDto::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public EmployeDto employeDto(Long id) {
+        return EmployeDto.from(employe(id));
+    }
+
+    @Transactional(readOnly = true)
+    public List<EmployeResume> annuaire(boolean chauffeursSeulement) {
+        return employeRepo.findByStatutOrderByNomAscPrenomAsc(Employe.Statut.ACTIF).stream()
+                .filter(e -> !chauffeursSeulement || e.isChauffeur())
+                .map(EmployeResume::from).toList();
+    }
+
+    @Transactional
+    public EmployeDto saveEmploye(Long id, EmployeRequest r) {
+        Employe e = id == null ? new Employe() : employe(id);
+        String matricule = r.matricule() == null || r.matricule().isBlank() ? null : r.matricule().trim().toUpperCase();
+        if (matricule != null && !matricule.equals(e.getMatricule()) && employeRepo.existsByMatricule(matricule)) {
+            throw ApiException.conflict("Le matricule " + matricule + " est déjà utilisé");
+        }
+        if (r.dateFinContrat() != null && r.dateFinContrat().isBefore(r.dateEmbauche())) {
+            throw ApiException.badRequest("La fin de contrat doit être postérieure à la date d'embauche");
+        }
+        if (r.typeContrat() == Employe.TypeContrat.CDD && r.dateFinContrat() == null) {
+            throw ApiException.badRequest("Un CDD doit avoir une date de fin de contrat");
+        }
+        e.setMatricule(matricule != null ? matricule : (e.getMatricule() != null ? e.getMatricule() : nextMatricule()));
+        e.setNom(r.nom().trim());
+        e.setPrenom(r.prenom().trim());
+        e.setSexe(blankToNull(r.sexe()));
+        e.setDateNaissance(r.dateNaissance());
+        e.setTelephone(blankToNull(r.telephone()));
+        e.setAdresse(blankToNull(r.adresse()));
+        e.setNumeroPiece(blankToNull(r.numeroPiece()));
+        e.setPoste(r.poste().trim());
+        e.setDepartement(r.departement());
+        e.setTypeContrat(r.typeContrat());
+        e.setDateEmbauche(r.dateEmbauche());
+        e.setDateFinContrat(r.dateFinContrat());
+        e.setSalaireBase(r.salaireBase());
+        e.setPrimesFixes(Money.nz(r.primesFixes()));
+        e.setNumeroCnss(blankToNull(r.numeroCnss()));
+        e.setNumeroPermis(blankToNull(r.numeroPermis()));
+        e.setChauffeur(r.chauffeur());
+        e.setSituationFamiliale(blankToNull(r.situationFamiliale()));
+        e.setNombreEnfants(r.nombreEnfants());
+        e.setBanque(blankToNull(r.banque()));
+        e.setNumeroCompte(blankToNull(r.numeroCompte()));
+        e.setStatut(r.statut() == null ? Employe.Statut.ACTIF : r.statut());
+        e.setObservations(blankToNull(r.observations()));
+        return EmployeDto.from(employeRepo.save(e));
+    }
+
+    @Transactional
+    public void deleteEmploye(Long id) {
+        Employe e = employe(id);
+        if (bulletinRepo.existsByEmployeId(id) || avanceRepo.existsByEmployeId(id) || congeRepo.existsByEmployeId(id)) {
+            throw ApiException.conflict("Cet employé a un historique (paie, avances ou congés) : passez-le au statut « Sorti » "
+                    + "plutôt que de le supprimer");
+        }
+        employeRepo.delete(e);
+        employeRepo.flush();
+    }
 
     public String nextMatricule() {
         long n = employeRepo.count() + 1;
@@ -62,7 +137,7 @@ public class RhService {
         return employeRepo.findById(id).orElseThrow(() -> ApiException.notFound("Employé"));
     }
 
-    // ------------------------------------------------------------------ congés
+    // ================================================================== congés
 
     @Transactional(readOnly = true)
     public List<CongeDto> conges() {
@@ -78,7 +153,14 @@ public class RhService {
         if (c.getStatut() != Conge.Statut.EN_ATTENTE) {
             throw ApiException.badRequest("Un congé déjà traité ne peut plus être modifié");
         }
-        c.setEmploye(employe(req.employeId()));
+        Employe e = employe(req.employeId());
+        for (Conge autre : congeRepo.chevauchements(e.getId(), req.dateDebut(), req.dateFin())) {
+            if (!autre.getId().equals(c.getId())) {
+                throw ApiException.conflict("Cette période chevauche un autre congé de l'employé (du "
+                        + autre.getDateDebut() + " au " + autre.getDateFin() + ")");
+            }
+        }
+        c.setEmploye(e);
         c.setType(req.type());
         c.setDateDebut(req.dateDebut());
         c.setDateFin(req.dateFin());
@@ -93,9 +175,34 @@ public class RhService {
         if (req.statut() == Conge.Statut.EN_ATTENTE) {
             throw ApiException.badRequest("Décision invalide");
         }
+        if (c.getStatut() != Conge.Statut.EN_ATTENTE) {
+            throw ApiException.badRequest("Ce congé a déjà été " + (c.getStatut() == Conge.Statut.APPROUVE ? "approuvé" : "refusé")
+                    + " : annulez d'abord la décision");
+        }
+        if (req.statut() == Conge.Statut.APPROUVE) {
+            exigerPaieOuverte(c);
+        }
         c.setStatut(req.statut());
         c.setDecisionPar(SecurityUtils.currentUser());
         c.setCommentaireDecision(req.commentaire());
+        recalculerMoisConcernes(c);
+        return CongeDto.from(c);
+    }
+
+    /** Remet un congé approuvé ou refusé en attente (erreur de saisie), si la paie concernée n'est pas clôturée. */
+    @Transactional
+    public CongeDto annulerDecision(Long id) {
+        Conge c = congeRepo.findById(id).orElseThrow(() -> ApiException.notFound("Congé"));
+        if (c.getStatut() == Conge.Statut.EN_ATTENTE) {
+            throw ApiException.badRequest("Ce congé est déjà en attente");
+        }
+        if (c.getStatut() == Conge.Statut.APPROUVE) {
+            exigerPaieOuverte(c);
+        }
+        c.setStatut(Conge.Statut.EN_ATTENTE);
+        c.setDecisionPar(null);
+        c.setCommentaireDecision(null);
+        recalculerMoisConcernes(c);
         return CongeDto.from(c);
     }
 
@@ -108,7 +215,37 @@ public class RhService {
         congeRepo.delete(c);
     }
 
-    // ------------------------------------------------------------------ avances
+    /** Un congé non payé ne peut pas changer de statut si la paie d'un mois qu'il couvre est déjà validée. */
+    private void exigerPaieOuverte(Conge c) {
+        if (!NON_PAYES.contains(c.getType())) {
+            return;
+        }
+        for (String m : moisCouverts(c)) {
+            if (bulletinRepo.estCloture(c.getEmploye().getId(), m)) {
+                throw ApiException.badRequest("La paie de " + m + " est déjà validée pour cet employé : "
+                        + "repassez le bulletin en brouillon d'abord");
+            }
+        }
+    }
+
+    private void recalculerMoisConcernes(Conge c) {
+        if (NON_PAYES.contains(c.getType())) {
+            congeRepo.flush();
+            for (String m : moisCouverts(c)) {
+                recalculerSiBrouillon(c.getEmploye().getId(), m);
+            }
+        }
+    }
+
+    private static Set<String> moisCouverts(Conge c) {
+        Set<String> mois = new TreeSet<>();
+        for (YearMonth m = YearMonth.from(c.getDateDebut()); !m.isAfter(YearMonth.from(c.getDateFin())); m = m.plusMonths(1)) {
+            mois.add(m.toString());
+        }
+        return mois;
+    }
+
+    // ================================================================== avances
 
     @Transactional(readOnly = true)
     public List<AvanceDto> avances() {
@@ -119,8 +256,10 @@ public class RhService {
     public AvanceDto saveAvance(Long id, AvanceRequest req) {
         AvanceSalaire a = id == null ? new AvanceSalaire()
                 : avanceRepo.findById(id).orElseThrow(() -> ApiException.notFound("Avance"));
-        if (a.getId() != null && bulletinRepo.estCloture(a.getEmploye().getId(), a.getMoisRetenue())) {
-            throw ApiException.badRequest("La paie de " + a.getMoisRetenue() + " est déjà validée pour cet employé");
+        String ancienMois = a.getMoisRetenue();
+        Long ancienEmploye = a.getEmploye() == null ? null : a.getEmploye().getId();
+        if (a.getId() != null && bulletinRepo.estCloture(ancienEmploye, ancienMois)) {
+            throw ApiException.badRequest("La paie de " + ancienMois + " est déjà validée pour cet employé");
         }
         Employe e = employe(req.employeId());
         if (bulletinRepo.estCloture(e.getId(), req.moisRetenue())) {
@@ -136,7 +275,11 @@ public class RhService {
         tresorerieService.upsertAuto(SOURCE_AVANCE, a.getId(), new MouvementRequest(a.getDateAvance(), a.getPayeeVia(),
                 Sens.SORTIE, a.getMontant(), "Avance sur salaire - " + e.getNomComplet(), "421",
                 e.getNomComplet(), e.getMatricule()));
+        avanceRepo.flush();
         recalculerSiBrouillon(e.getId(), a.getMoisRetenue());
+        if (ancienEmploye != null && (!ancienEmploye.equals(e.getId()) || !ancienMois.equals(a.getMoisRetenue()))) {
+            recalculerSiBrouillon(ancienEmploye, ancienMois);
+        }
         return AvanceDto.from(a);
     }
 
@@ -152,7 +295,7 @@ public class RhService {
         recalculerSiBrouillon(a.getEmploye().getId(), a.getMoisRetenue());
     }
 
-    // ------------------------------------------------------------------ paie
+    // ================================================================== paie
 
     @Transactional(readOnly = true)
     public List<BulletinDto> bulletins(String mois) {
@@ -164,7 +307,10 @@ public class RhService {
         return BulletinDto.from(findBulletin(id));
     }
 
-    /** Crée les bulletins manquants du mois pour les employés actifs et recalcule les brouillons existants. */
+    /**
+     * Crée les bulletins manquants du mois (employés actifs, en contrat sur le mois) et recalcule
+     * tous les brouillons : absences, avances, ancienneté et paramètres sont relus à chaque fois.
+     */
     @Transactional
     public List<BulletinDto> generer(String mois) {
         YearMonth ym = YearMonth.parse(mois);
@@ -172,17 +318,20 @@ public class RhService {
             if (e.getDateEmbauche() != null && e.getDateEmbauche().isAfter(ym.atEndOfMonth())) {
                 continue;
             }
-            BulletinPaie b = bulletinRepo.findByEmployeIdAndMois(e.getId(), mois).orElse(null);
-            if (b == null) {
-                b = new BulletinPaie();
+            if (e.getDateFinContrat() != null && e.getDateFinContrat().isBefore(ym.atDay(1))) {
+                continue;
+            }
+            if (bulletinRepo.findByEmployeIdAndMois(e.getId(), mois).isEmpty()) {
+                BulletinPaie b = new BulletinPaie();
                 b.setEmploye(e);
                 b.setMois(mois);
                 b.setPrimes(Money.nz(e.getPrimesFixes()));
-                b.setJoursAbsence(joursAbsence(e.getId(), ym));
+                bulletinRepo.save(b);
             }
+        }
+        for (BulletinPaie b : bulletinRepo.findByMois(mois)) {
             if (b.getStatut() == BulletinPaie.Statut.BROUILLON) {
                 calculer(b);
-                bulletinRepo.save(b);
             }
         }
         return bulletins(mois);
@@ -192,12 +341,12 @@ public class RhService {
     public BulletinDto modifier(Long id, BulletinUpdate req) {
         BulletinPaie b = findBulletin(id);
         exigerStatut(b, BulletinPaie.Statut.BROUILLON);
-        if (req.primes() != null) b.setPrimes(req.primes());
-        if (req.heuresSupplementaires() != null) b.setHeuresSupplementaires(req.heuresSupplementaires());
-        if (req.indemnites() != null) b.setIndemnites(req.indemnites());
-        if (req.impotSurSalaire() != null) b.setImpotSurSalaire(req.impotSurSalaire());
-        if (req.autresRetenues() != null) b.setAutresRetenues(req.autresRetenues());
-        if (req.joursAbsence() != null) b.setJoursAbsence(Math.min(30, req.joursAbsence()));
+        b.setPrimes(Money.nz(req.primes()));
+        b.setHeuresSupplementaires(Money.nz(req.heuresSupplementaires()));
+        b.setIndemnites(Money.nz(req.indemnites()));
+        b.setAutresRetenues(Money.nz(req.autresRetenues()));
+        b.setImpotSurSalaire(Money.nz(req.impotSurSalaire()));
+        b.setJoursAbsenceForce(req.joursAbsenceForce());
         b.setObservations(req.observations());
         calculer(b);
         return BulletinDto.from(b);
@@ -206,6 +355,11 @@ public class RhService {
     @Transactional
     public BulletinDto valider(Long id) {
         BulletinPaie b = findBulletin(id);
+        valider(b);
+        return BulletinDto.from(b);
+    }
+
+    private void valider(BulletinPaie b) {
         exigerStatut(b, BulletinPaie.Statut.BROUILLON);
         calculer(b);
         if (b.getNetAPayer().signum() < 0) {
@@ -213,14 +367,13 @@ public class RhService {
         }
         b.setStatut(BulletinPaie.Statut.VALIDE);
         comptabiliser(b);
-        return BulletinDto.from(b);
     }
 
     @Transactional
     public List<BulletinDto> validerMois(String mois) {
         for (BulletinPaie b : bulletinRepo.findByMois(mois)) {
             if (b.getStatut() == BulletinPaie.Statut.BROUILLON) {
-                valider(b.getId());
+                valider(b);
             }
         }
         return bulletins(mois);
@@ -271,7 +424,8 @@ public class RhService {
                 .ifPresent(this::calculer);
     }
 
-    private int joursAbsence(Long employeId, YearMonth ym) {
+    /** Jours non payés du mois, d'après les congés sans solde et absences approuvés. */
+    int joursAbsence(Long employeId, YearMonth ym) {
         Periode p = Periode.ofMonth(ym);
         int jours = 0;
         for (Conge c : congeRepo.absencesNonPayees(employeId, p.debut(), p.fin())) {
@@ -282,33 +436,17 @@ public class RhService {
         return Math.min(30, jours);
     }
 
-    /** Calcul du bulletin : base proratisée (base 30 jours), CNSS selon les taux paramétrés. */
+    /**
+     * Recalcule un brouillon. Les absences sont relues à chaque fois (auparavant elles étaient figées
+     * à la création du bulletin et un congé approuvé ensuite n'était jamais déduit).
+     */
     void calculer(BulletinPaie b) {
         Employe e = b.getEmploye();
-        BigDecimal base = Money.nz(e.getSalaireBase());
-        BigDecimal retenueAbsence = base.multiply(BigDecimal.valueOf(b.getJoursAbsence()))
-                .divide(BigDecimal.valueOf(30), 0, RoundingMode.HALF_UP);
-        BigDecimal baseProratisee = base.subtract(retenueAbsence);
-        b.setSalaireBase(baseProratisee);
-
-        BigDecimal brut = baseProratisee.add(Money.nz(b.getPrimes())).add(Money.nz(b.getHeuresSupplementaires()))
-                .add(Money.nz(b.getIndemnites()));
-        b.setSalaireBrut(brut);
-
-        BigDecimal tauxSal = parametres.getDecimal(ParametreService.TAUX_CNSS_SALARIE);
-        BigDecimal tauxPat = parametres.getDecimal(ParametreService.TAUX_CNSS_PATRONAL);
-        b.setCnssSalarie(pct(brut, tauxSal));
-        b.setCnssPatronale(pct(brut, tauxPat));
-        b.setAvances(Money.nz(avanceRepo.totalPourMois(e.getId(), b.getMois())));
-
-        BigDecimal retenues = b.getCnssSalarie().add(Money.nz(b.getImpotSurSalaire())).add(b.getAvances())
-                .add(Money.nz(b.getAutresRetenues()));
-        b.setTotalRetenues(retenues);
-        b.setNetAPayer(brut.subtract(retenues));
-    }
-
-    private static BigDecimal pct(BigDecimal montant, BigDecimal taux) {
-        return montant.multiply(taux).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+        int jours = b.getJoursAbsenceForce() != null ? b.getJoursAbsenceForce()
+                : joursAbsence(e.getId(), YearMonth.parse(b.getMois()));
+        BigDecimal avances = Money.nz(avanceRepo.totalPourMois(e.getId(), b.getMois()));
+        MoteurPaie.calculer(b, e, parametres.getDecimal(ParametreService.TAUX_CNSS_SALARIE),
+                parametres.getDecimal(ParametreService.TAUX_CNSS_PATRONAL), jours, avances);
     }
 
     /** Écriture de paie : charges de personnel et dettes sociales/fiscales. */
@@ -343,5 +481,9 @@ public class RhService {
         if (b.getStatut() != attendu) {
             throw ApiException.badRequest("Action impossible : le bulletin est au statut " + b.getStatut());
         }
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
     }
 }

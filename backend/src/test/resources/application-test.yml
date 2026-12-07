@@ -1,0 +1,14 @@
+# Tests d'intégration : base H2 en mode PostgreSQL, schéma créé par les migrations Flyway puis validé par Hibernate.
+spring:
+  datasource:
+    url: jdbc:h2:mem:nanya-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+
+nanya:
+  db:
+    auto-create: false
+  demo-data: false
+  jwt:
+    # Clé fixe : évite d'écrire ~/.nanya/jwt.key pendant les tests
+    secret: test-secret-test-secret-test-secret-0123456789

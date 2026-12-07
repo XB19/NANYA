@@ -33,4 +33,7 @@ public class AppUser extends BaseEntity {
     private boolean actif = true;
 
     private Instant derniereConnexion;
+
+    /** Mot de passe initial ou réinitialisé par un administrateur : à changer avant tout autre accès. */
+    private boolean doitChangerMotDePasse;
 }

@@ -9,6 +9,7 @@ export interface User {
   superviseur: boolean;
   actif: boolean;
   derniereConnexion?: string;
+  doitChangerMotDePasse: boolean;
 }
 
 export interface Ref {
@@ -214,8 +215,10 @@ export interface Bulletin {
   netAPayer: number;
   cnssPatronale: number;
   joursAbsence: number;
+  joursAbsenceForce?: number | null;
   statut: 'BROUILLON' | 'VALIDE' | 'PAYE';
   datePaiement?: string;
   payeVia?: 'CAISSE' | 'BANQUE';
   observations?: string;
 }
+

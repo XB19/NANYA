@@ -15,6 +15,8 @@ public interface BulletinRepository extends JpaRepository<BulletinPaie, Long> {
 
     Optional<BulletinPaie> findByEmployeIdAndMois(Long employeId, String mois);
 
+    boolean existsByEmployeId(Long employeId);
+
     @Query("select count(b) > 0 from BulletinPaie b where b.employe.id = :employeId and b.mois = :mois "
             + "and b.statut <> com.nanya.gestion.rh.BulletinPaie.Statut.BROUILLON")
     boolean estCloture(@Param("employeId") Long employeId, @Param("mois") String mois);

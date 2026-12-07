@@ -65,6 +65,7 @@ public class UserController {
         AppUser u = new AppUser();
         u.setUsername(req.username().trim().toLowerCase());
         u.setPasswordHash(encoder.encode(req.password()));
+        u.setDoitChangerMotDePasse(true);
         apply(u, req);
         return UserDto.from(repo.save(u));
     }
@@ -82,6 +83,7 @@ public class UserController {
                 throw ApiException.badRequest("Le mot de passe doit contenir au moins 6 caractères");
             }
             u.setPasswordHash(encoder.encode(req.password()));
+            u.setDoitChangerMotDePasse(true);
         }
         return UserDto.from(u);
     }

@@ -59,6 +59,8 @@ public class BulletinPaie extends BaseEntity {
     private BigDecimal cnssPatronale = BigDecimal.ZERO;
 
     private int joursAbsence;
+    /** Jours d'absence saisis à la main ; null = déduits des congés sans solde / absences approuvés. */
+    private Integer joursAbsenceForce;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 12)

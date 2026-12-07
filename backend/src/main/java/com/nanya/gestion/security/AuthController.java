@@ -67,6 +67,10 @@ public class AuthController {
         if (!passwordEncoder.matches(req.ancien(), user.getPasswordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Ancien mot de passe incorrect");
         }
+        if (req.nouveau().equals(req.ancien())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Le nouveau mot de passe doit être différent de l'ancien");
+        }
         user.setPasswordHash(passwordEncoder.encode(req.nouveau()));
+        user.setDoitChangerMotDePasse(false);
     }
 }

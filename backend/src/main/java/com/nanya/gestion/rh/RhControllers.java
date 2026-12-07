@@ -1,6 +1,8 @@
 package com.nanya.gestion.rh;
 
-import com.nanya.gestion.common.CrudController;
+import com.nanya.gestion.rh.EmployeDtos.EmployeDto;
+import com.nanya.gestion.rh.EmployeDtos.EmployeRequest;
+import com.nanya.gestion.rh.EmployeDtos.EmployeResume;
 import com.nanya.gestion.rh.RhDtos.AvanceDto;
 import com.nanya.gestion.rh.RhDtos.AvanceRequest;
 import com.nanya.gestion.rh.RhDtos.BulletinDto;
@@ -10,12 +12,9 @@ import com.nanya.gestion.rh.RhDtos.CongeRequest;
 import com.nanya.gestion.rh.RhDtos.DecisionRequest;
 import com.nanya.gestion.rh.RhDtos.PaiementRequest;
 import com.nanya.gestion.security.Perms;
-import com.nanya.gestion.security.Role;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -38,43 +37,48 @@ public final class RhControllers {
     @RestController
     @RequestMapping("/api/employes")
     @RequiredArgsConstructor
-    public static class EmployeController extends CrudController<Employe> {
-        private final EmployeRepository repo;
+    public static class EmployeController {
         private final RhService service;
 
-        @Override
-        protected JpaRepository<Employe, Long> repo() {
-            return repo;
+        @GetMapping
+        @PreAuthorize(Perms.RH_LECTURE)
+        public List<EmployeDto> list() {
+            return service.employes();
         }
 
-        @Override
-        protected String label() {
-            return "Employé";
+        @GetMapping("/{id}")
+        @PreAuthorize(Perms.RH_LECTURE)
+        public EmployeDto get(@PathVariable Long id) {
+            return service.employeDto(id);
         }
 
-        @Override
-        protected Role[] writers() {
-            return new Role[]{Role.COMPTABLE};
-        }
-
-        @Override
-        protected Sort sort() {
-            return Sort.by("nom", "prenom");
-        }
-
-        @Override
-        protected void beforeSave(Employe e, boolean creation) {
-            if (e.getMatricule() == null || e.getMatricule().isBlank()) {
-                e.setMatricule(service.nextMatricule());
-            }
-            e.setNom(e.getNom().trim());
-            e.setPrenom(e.getPrenom().trim());
+        /** Liste minimale (sans salaire ni données personnelles) pour les listes déroulantes de tous les modules. */
+        @GetMapping("/annuaire")
+        public List<EmployeResume> annuaire() {
+            return service.annuaire(false);
         }
 
         @GetMapping("/chauffeurs")
-        public List<Employe> chauffeurs() {
-            return repo.findByStatutOrderByNomAscPrenomAsc(Employe.Statut.ACTIF).stream()
-                    .filter(Employe::isChauffeur).toList();
+        public List<EmployeResume> chauffeurs() {
+            return service.annuaire(true);
+        }
+
+        @PostMapping
+        @PreAuthorize(Perms.RH)
+        public EmployeDto create(@Valid @RequestBody EmployeRequest req) {
+            return service.saveEmploye(null, req);
+        }
+
+        @PutMapping("/{id}")
+        @PreAuthorize(Perms.RH)
+        public EmployeDto update(@PathVariable Long id, @Valid @RequestBody EmployeRequest req) {
+            return service.saveEmploye(id, req);
+        }
+
+        @DeleteMapping("/{id}")
+        @PreAuthorize(Perms.RH)
+        public void delete(@PathVariable Long id) {
+            service.deleteEmploye(id);
         }
     }
 
@@ -85,6 +89,7 @@ public final class RhControllers {
         private final RhService service;
 
         @GetMapping
+        @PreAuthorize(Perms.RH_LECTURE)
         public List<CongeDto> list() {
             return service.conges();
         }
@@ -107,6 +112,12 @@ public final class RhControllers {
             return service.decider(id, req);
         }
 
+        @PostMapping("/{id}/annuler-decision")
+        @PreAuthorize(Perms.VALIDATION)
+        public CongeDto annulerDecision(@PathVariable Long id) {
+            return service.annulerDecision(id);
+        }
+
         @DeleteMapping("/{id}")
         @PreAuthorize(Perms.RH)
         public void delete(@PathVariable Long id) {
@@ -121,6 +132,7 @@ public final class RhControllers {
         private final RhService service;
 
         @GetMapping
+        @PreAuthorize(Perms.PAIE_LECTURE)
         public List<AvanceDto> list() {
             return service.avances();
         }
@@ -152,11 +164,13 @@ public final class RhControllers {
         private final RhService service;
 
         @GetMapping
+        @PreAuthorize(Perms.PAIE_LECTURE)
         public List<BulletinDto> list(@RequestParam @Pattern(regexp = RhDtos.MOIS_REGEX) String mois) {
             return service.bulletins(mois);
         }
 
         @GetMapping("/{id}")
+        @PreAuthorize(Perms.PAIE_LECTURE)
         public BulletinDto get(@PathVariable Long id) {
             return service.bulletin(id);
         }

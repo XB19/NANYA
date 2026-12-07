@@ -1,11 +1,13 @@
 package com.nanya.gestion.rh;
 
 import com.nanya.gestion.tresorerie.MouvementTresorerie.CompteTresorerie;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -16,6 +18,8 @@ public final class RhDtos {
     }
 
     public static final String MOIS_REGEX = "^\\d{4}-(0[1-9]|1[0-2])$";
+
+    // ------------------------------------------------------------------ congés
 
     public record CongeRequest(@NotNull(message = "Employé obligatoire") Long employeId,
                                @NotNull(message = "Type obligatoire") Conge.Type type,
@@ -37,6 +41,8 @@ public final class RhDtos {
         }
     }
 
+    // ------------------------------------------------------------------ avances
+
     public record AvanceRequest(@NotNull(message = "Employé obligatoire") Long employeId,
                                 @NotNull(message = "Date obligatoire") LocalDate dateAvance,
                                 @NotNull @Positive(message = "Montant invalide") BigDecimal montant,
@@ -53,13 +59,19 @@ public final class RhDtos {
         }
     }
 
+    // ------------------------------------------------------------------ paie
+
+    /**
+     * Éléments variables d'un bulletin en brouillon (remplacement complet).
+     * joursAbsenceForce : laisser vide pour reprendre les congés sans solde / absences approuvés.
+     */
     public record BulletinUpdate(@PositiveOrZero BigDecimal primes,
                                  @PositiveOrZero BigDecimal heuresSupplementaires,
                                  @PositiveOrZero BigDecimal indemnites,
                                  @PositiveOrZero BigDecimal impotSurSalaire,
                                  @PositiveOrZero BigDecimal autresRetenues,
-                                 @PositiveOrZero Integer joursAbsence,
-                                 String observations) {
+                                 @PositiveOrZero @Max(30) Integer joursAbsenceForce,
+                                 @Size(max = 300) String observations) {
     }
 
     public record PaiementRequest(@NotNull LocalDate datePaiement, @NotNull CompteTresorerie via) {
@@ -71,8 +83,8 @@ public final class RhDtos {
                               BigDecimal salaireBrut, BigDecimal cnssSalarie, BigDecimal impotSurSalaire,
                               BigDecimal avances, BigDecimal autresRetenues, BigDecimal totalRetenues,
                               BigDecimal netAPayer, BigDecimal cnssPatronale, int joursAbsence,
-                              BulletinPaie.Statut statut, LocalDate datePaiement, CompteTresorerie payeVia,
-                              String observations) {
+                              Integer joursAbsenceForce, BulletinPaie.Statut statut, LocalDate datePaiement,
+                              CompteTresorerie payeVia, String observations) {
         static BulletinDto from(BulletinPaie b) {
             Employe e = b.getEmploye();
             return new BulletinDto(b.getId(), e.getId(), e.getNomComplet(), e.getMatricule(), e.getPoste(),
@@ -80,7 +92,8 @@ public final class RhDtos {
                     b.getSalaireBase(), b.getPrimes(), b.getHeuresSupplementaires(), b.getIndemnites(),
                     b.getSalaireBrut(), b.getCnssSalarie(), b.getImpotSurSalaire(), b.getAvances(),
                     b.getAutresRetenues(), b.getTotalRetenues(), b.getNetAPayer(), b.getCnssPatronale(),
-                    b.getJoursAbsence(), b.getStatut(), b.getDatePaiement(), b.getPayeVia(), b.getObservations());
+                    b.getJoursAbsence(), b.getJoursAbsenceForce(), b.getStatut(), b.getDatePaiement(),
+                    b.getPayeVia(), b.getObservations());
         }
     }
 }

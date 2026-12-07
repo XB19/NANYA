@@ -86,6 +86,10 @@ public class DataInitializer implements ApplicationRunner {
     @Value("${nanya.admin.password:admin123}")
     private String adminPassword;
 
+    /** En démonstration, les comptes sont partagés : pas de changement de mot de passe imposé. */
+    @Value("${nanya.demo-data:false}")
+    private boolean demo;
+
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
@@ -97,8 +101,17 @@ public class DataInitializer implements ApplicationRunner {
             admin.setNomComplet("Administrateur");
             admin.setRole(Role.ADMIN);
             admin.setPasswordHash(encoder.encode(adminPassword));
+            admin.setDoitChangerMotDePasse(!demo);
             users.save(admin);
             log.info("Compte administrateur créé : identifiant '{}' (pensez à changer le mot de passe)", adminUsername);
+        } else if (!demo) {
+            // Installations antérieures : un compte resté sur le mot de passe d'origine doit le changer.
+            users.findByUsernameIgnoreCase(adminUsername)
+                    .filter(u -> !u.isDoitChangerMotDePasse() && encoder.matches(adminPassword, u.getPasswordHash()))
+                    .ifPresent(u -> {
+                        u.setDoitChangerMotDePasse(true);
+                        log.warn("Le compte '{}' utilise encore le mot de passe initial : changement imposé", adminUsername);
+                    });
         }
 
         int ajoutes = 0;

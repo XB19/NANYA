@@ -38,7 +38,7 @@ const URLS: Record<OptionKind, string> = {
   clients: '/clients',
   intermediaires: '/intermediaires',
   chauffeurs: '/employes/chauffeurs',
-  employes: '/employes',
+  employes: '/employes/annuaire',
   comptes: '/compta/comptes',
 };
 
